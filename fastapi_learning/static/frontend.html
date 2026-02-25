@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JWT Authentication</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            width: 350px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        .result {
+            margin-top: 15px;
+            font-size: 14px;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Login</h2>
+
+    <input type="text" id="uname" placeholder="Username" />
+    <input type="password" id="password" placeholder="Password" />
+    <button onclick="login()">Login</button>
+
+    <button style="margin-top:10px; background:green;" onclick="getSecureData()">
+        Get Secure Data
+    </button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+    let token = "";
+
+    async function login() {
+        const uname = document.getElementById("uname").value;
+        const password = document.getElementById("password").value;
+
+        const response = await fetch("http://127.0.0.1:8000/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ uname, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            token = data.access_token;
+            document.getElementById("result").innerText = 
+                "Login Successful!\nToken:\n" + token;
+        } else {
+            document.getElementById("result").innerText = 
+                "Login Failed: " + data.detail;
+        }
+    }
+
+    async function getSecureData() {
+        if (!token) {
+            document.getElementById("result").innerText = 
+                "Please login first!";
+            return;
+        }
+
+        const response = await fetch("http://127.0.0.1:8000/secure_data", {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            document.getElementById("result").innerText =
+                "Secure Data:\n" + data.message;
+        } else {
+            document.getElementById("result").innerText =
+                "Error: " + data.detail;
+        }
+    }
+</script>
+
+</body>
+</html>
